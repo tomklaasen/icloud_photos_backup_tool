@@ -117,10 +117,14 @@ count_new_downloads() {
 }
 
 # Extract the actual error from icloudpd output: the last exception line of a
-# traceback, or else the last non-empty line.
+# traceback, else the last icloudpd log line that is not DEBUG (icloudpd can
+# stop with an INFO line followed by a DEBUG JSON dump, e.g. "Apple iCloud
+# Photo Library has not finished indexing yet"), else the last non-empty line.
 extract_error_line() {
     local line
     line=$(grep -E '^[A-Za-z_][A-Za-z0-9_.]*(Error|Exception)\b' "$tmpout" | tail -n 1 || true)
+    [[ -z "$line" ]] && line=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8} (INFO|WARNING|ERROR|CRITICAL) ' "$tmpout" \
+        | tail -n 1 | sed -E 's/^[0-9-]+ [0-9:]+ ([A-Z]+) +/\1 /' || true)
     [[ -z "$line" ]] && line=$(grep -v '^[[:space:]]*$' "$tmpout" | tail -n 1 || true)
     echo "${line:-(no output)}"
 }

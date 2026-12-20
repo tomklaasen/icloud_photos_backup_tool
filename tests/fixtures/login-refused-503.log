@@ -1,0 +1,73 @@
+2026-12-19 18:10:02 INFO     Processing user: user@example.com
+2026-12-19 18:10:02 DEBUG    Authenticating...
+2026-12-19 18:10:03 ERROR    Authentication required for Account. (421)
+2026-12-19 18:10:03 INFO     Apple iCloud is temporary refusing to serve icloudpd
+2026-12-19 18:10:03 DEBUG    {
+  "request": {
+    "method": "POST",
+    "url": "https://setup.icloud.com/setup/ws/1/validate",
+    "headers": {
+      "Origin": "https://www.icloud.com",
+      "Referer": "https://www.icloud.com/"
+    },
+    "cookies": {
+      "X-APPLE-WEBAUTH-HSA-TRUST": "OBFUSCATED-954615150"
+    }
+  },
+  "response": {
+    "status_code": 421,
+    "headers": {
+      "Content-Type": "application/json; charset=UTF-8"
+    },
+    "cookies": {},
+    "content": {
+      "success": false,
+      "trustTokens": [
+        "FAKETRUSTTOKEN1/abc+def=SRVX",
+        "FAKETRUSTTOKEN2/ghi+jkl=SRVX"
+      ],
+      "requestInfo": [
+        {
+          "country": "BE",
+          "timeZone": "GMT+1",
+          "region": "VLG"
+        }
+      ],
+      "configBag": {
+        "urls": {},
+        "accountCreateEnabled": true
+      },
+      "reasonCode": "1008",
+      "error": "Missing X-APPLE-WEBAUTH-TOKEN cookie"
+    }
+  }
+}
+2026-12-19 18:10:03 DEBUG    {
+  "request": {
+    "method": "POST",
+    "url": "https://idmsa.apple.com/appleauth/auth/signin/init",
+    "headers": {
+      "Origin": "https://idmsa.apple.com",
+      "Content-Type": "application/json"
+    },
+    "cookies": {
+      "dslang": "US-EN"
+    },
+    "content": {
+      "a": "OBFUSCATED-843125921",
+      "accountName": "OBFUSCATED-2026320159",
+      "protocols": [
+        "s2k",
+        "s2k_fo"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 503,
+    "headers": {
+      "Content-Type": "text/html"
+    },
+    "cookies": {},
+    "content": "<html>\r\n<head><title>503 Service Temporarily Unavailable</title></head>\r\n</html>\r\n"
+  }
+}

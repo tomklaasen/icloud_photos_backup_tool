@@ -46,7 +46,9 @@ The summary sent to healthchecks.io includes:
 - Per-library status (OK/FAILED) and count of newly downloaded photos
 - Total new photos across both libraries
 - Date of the most recent photo in the backup (derived from the `YYYY/MM/DD` directory structure)
-- On failure: per failed library one line with the exit code and the error (the exception line of the traceback, or else the last line of output), then the last `HC_LOG_LINES` lines of icloudpd output for each failed library
+- On failure: per failed library one line with the exit code and the error (the exception line of the traceback, or else the last icloudpd log line that is not `DEBUG`), followed by the last HTTP request if it failed (`[HTTP 503 on POST https://…]`), then the last `HC_LOG_LINES` lines of icloudpd output for each failed library
+
+icloudpd prints `trustTokens` (they let a login skip 2FA) in its debug output. `backup.sh` replaces them with `"REDACTED"` in the log file and in the `/fail` ping. `reauth.sh` does not filter its output.
 
 ## Re-authentication
 
@@ -67,3 +69,11 @@ rm ~/.pyicloud/<username_no_punctuation> ~/.pyicloud/<username_no_punctuation>.s
 ```
 
 A working build logs `2FA push notification triggered` and offers an SMS fallback in the prompt (`device index (a) to send SMS with a code`).
+
+## Tests
+
+The tests run `backup.sh` with a fake `icloudpd`, `curl` and `stat` (see `tests/stubs`). They need [bats](https://github.com/bats-core/bats-core):
+
+```sh
+bats tests/
+```

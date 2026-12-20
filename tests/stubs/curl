@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Fake curl: records the URL and the --data-raw body of every ping.
+body=""
+url=""
+while (( $# > 0 )); do
+    case "$1" in
+        --data-raw) body="$2"; shift ;;
+        http*) url="$1" ;;
+    esac
+    shift
+done
+n=$(( $(ls "$PING_DIR" | wc -l) + 1 ))
+printf '%s\n%s\n' "$url" "$body" > "$PING_DIR/ping.$n"

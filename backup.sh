@@ -129,13 +129,37 @@ extract_error_line() {
     echo "${line:-(no output)}"
 }
 
+# Name the last HTTP request in icloudpd's DEBUG dumps if it failed (status
+# 400 or higher), e.g. " [HTTP 503 on POST https://idmsa.apple.com/...]".
+# The dumps are indented JSON: the request's method and url and the
+# response's status_code sit at four spaces.
+extract_failed_request() {
+    awk '
+        /^    "method": "/ { method = $2; gsub(/[",]/, "", method) }
+        /^    "url": "/ { url = $2; gsub(/[",]/, "", url) }
+        /^    "status_code": / { status = $2 + 0; last_method = method; last_url = url }
+        END { if (status >= 400) printf " [HTTP %s on %s %s]", status, last_method, last_url }
+    ' "$tmpout"
+}
+
+# Replace the values in icloudpd's "trustTokens" lists (they let a login skip
+# 2FA) with "REDACTED", so the log and the fail ping are safe to share.
+redact_secrets() {
+    awk '
+        /"trustTokens": \[$/ { in_tokens = 1; print; fflush(); next }
+        in_tokens && /^ *\]/ { in_tokens = 0 }
+        in_tokens { sub(/"[^"]*"/, "\"REDACTED\"") }
+        { print; fflush() }
+    '
+}
+
 # Record a one-line error per failed library (shown first in the fail ping,
 # because healthchecks.io truncates long bodies) and append the last
 # HC_LOG_LINES lines of icloudpd output to failure_logs.
 collect_failure_log() {
     local label="$1"
     local rc="$2"
-    errors+=$'\n'"$label error (exit $rc): $(extract_error_line)"
+    errors+=$'\n'"$label error (exit $rc): $(extract_error_line)$(extract_failed_request)"
     failure_logs+=$'\n\n'"--- $label: last $HC_LOG_LINES lines of icloudpd output ---"
     failure_logs+=$'\n'"$(tail -n "$HC_LOG_LINES" "$tmpout")"
 }
@@ -144,7 +168,7 @@ collect_failure_log() {
 shared_new=0
 if [[ -n "$SHARED_LIBRARY" ]]; then
     log "Running shared library backup (library: $SHARED_LIBRARY)..."
-    if "$ICLOUDPD_BIN" -d "$BACKUP_DIR" --username "$USERNAME" --until-found "$UNTIL_FOUND" --cookie-directory "$COOKIE_DIRECTORY" --library="$SHARED_LIBRARY" 2>&1 | tee "$tmpout"; then
+    if "$ICLOUDPD_BIN" -d "$BACKUP_DIR" --username "$USERNAME" --until-found "$UNTIL_FOUND" --cookie-directory "$COOKIE_DIRECTORY" --library="$SHARED_LIBRARY" 2>&1 | redact_secrets | tee "$tmpout"; then
         shared_new=$(count_new_downloads)
         log "Shared library backup completed successfully. New photos: $shared_new"
         summary+="Shared library: OK ($shared_new new)"
@@ -164,7 +188,7 @@ fi
 # --- Personal library backup ---
 personal_new=0
 log "Running personal library backup..."
-if "$ICLOUDPD_BIN" -d "$BACKUP_DIR" --username "$USERNAME" --until-found "$UNTIL_FOUND" --cookie-directory "$COOKIE_DIRECTORY" 2>&1 | tee "$tmpout"; then
+if "$ICLOUDPD_BIN" -d "$BACKUP_DIR" --username "$USERNAME" --until-found "$UNTIL_FOUND" --cookie-directory "$COOKIE_DIRECTORY" 2>&1 | redact_secrets | tee "$tmpout"; then
     personal_new=$(count_new_downloads)
     log "Personal library backup completed successfully. New photos: $personal_new"
     summary+=", Personal library: OK ($personal_new new)"

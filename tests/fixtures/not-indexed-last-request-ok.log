@@ -1,0 +1,37 @@
+2026-12-06 18:10:02 INFO     Processing user: user@example.com
+2026-12-06 18:10:02 DEBUG    Authenticating...
+2026-12-06 18:10:03 DEBUG    {
+  "request": {
+    "method": "POST",
+    "url": "https://setup.icloud.com/setup/ws/1/validate",
+    "headers": {}
+  },
+  "response": {
+    "status_code": 421,
+    "headers": {},
+    "content": {
+      "success": false
+    }
+  }
+}
+2026-12-06 18:10:04 INFO     Apple iCloud Photo Library has not finished indexing yet
+2026-12-06 18:10:04 DEBUG    {
+  "request": {
+    "method": "POST",
+    "url": "https://setup.icloud.com/setup/ws/1/accountLogin",
+    "headers": {}
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {},
+    "content": {
+      "webservices": {
+        "photos": {
+          "url": "https://p123-photos.icloud.com:443",
+          "status": "active"
+        }
+      },
+      "isUnderMaintenance": false
+    }
+  }
+}

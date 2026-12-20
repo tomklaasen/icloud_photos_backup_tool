@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake icloudpd: prints a recorded log and exits with FAKE_ICLOUDPD_RC.
+cat "$FAKE_ICLOUDPD_OUTPUT"
+exit "${FAKE_ICLOUDPD_RC:-0}"

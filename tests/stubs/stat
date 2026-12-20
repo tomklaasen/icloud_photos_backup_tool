@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake GNU stat (backup.sh runs on Linux): the session file is always fresh.
+date +%s
